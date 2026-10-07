@@ -33,7 +33,7 @@ What is **not** transactional, deliberately or by omission: storage writes vs DB
 ## Concurrency control
 
 Three mechanisms, escalating in cost:
-1. **DB constraints** as last line: checkout `OneToOneField` makes double-checkout impossible even when the check races ([checkouts/models.py L32–L35](../../../mayan/apps/checkouts/models.py#L28-L58), race at [L100–L109](../../../mayan/apps/checkouts/models.py#L100-L116)).
+1. **DB constraints** as last line: checkout `OneToOneField` makes double-checkout impossible even when the check races ([checkouts/models.py L32–L35](../../../mayan/apps/checkouts/models.py#L32-L35), race at [L100–L105](../../../mayan/apps/checkouts/models.py#L100-L105): `is_checked_out()` is read, then `super().save()` inserts — the unique constraint is what actually wins the race, surfacing as `IntegrityError`, not `DocumentAlreadyCheckedOut`).
 2. **Distributed locks** for cross-process critical sections: cache file create/delete ([file_caching/models.py L225–L272](../../../mayan/apps/file_caching/models.py#L225-L272)), one-at-a-time source processing ([sources/tasks.py L24–L33](../../../mayan/apps/sources/tasks.py#L24-L33)).
 3. **`F()` expressions** for lock-free counters: `hits=F('hits')+1` ([file_caching/models.py L415](../../../mayan/apps/file_caching/models.py#L406-L416)) — the read-modify-write race eliminated in SQL.
 

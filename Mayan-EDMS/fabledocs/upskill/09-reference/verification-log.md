@@ -1,6 +1,6 @@
 # Verification log
 
-Running log of what was inspected while authoring this curriculum. Date: 2026-07-11. Repo: Mayan EDMS v4.3.1 (`__init__.py` at repo root: `__version__ = '4.3.1'`, `__django_version__ = '3.2'`). The working copy has **no git history** (`git ls-files` returns nothing inside `Mayan-EDMS/`; the directory sits inside an unrelated user-level git repo).
+Running log of what was inspected while authoring this curriculum. Date: 2026-07-11. Repo: Mayan EDMS v4.3.1 (`mayan/__init__.py`; the repo-root `__init__.py` is empty: `__version__ = '4.3.1'`, `__django_version__ = '3.2'`). The working copy has **no git history** (`git ls-files` returns nothing inside `Mayan-EDMS/`; the directory sits inside an unrelated user-level git repo).
 
 ## Environment
 
@@ -65,3 +65,11 @@ Running log of what was inspected while authoring this curriculum. Date: 2026-07
 ## Areas not covered
 
 Ran out of depth budget rather than interest: `mirroring/`, `signature_captures/`, `django_gpg/` internals, `redactions/` math, `mayan_statistics/`, most of `appearance/` JS, the Vagrant/Portainer contrib trees, and the Sphinx `docs/` tree. The pre-existing `gptdocs/` directory (an earlier, thinner generated curriculum) was left untouched.
+
+## Refinement pass (2026-10-07)
+
+Static re-check only; nothing was installed or executed against Mayan.
+
+- Every relative markdown link in `fabledocs/` and `gptdocs/` was resolved against this snapshot with a small script: all targets exist, and every `#Lx-Ly` anchor falls inside its file except one (the README's version link pointed at the **empty** repo-root `__init__.py`; the constants live in `mayan/__init__.py` — fixed in README, fast-track, reading order, and the header above).
+- Re-read and confirmed by line: R1 (`order_by('document_file__timestamp', 'document_file__page_number')` at `document_version_models.py` L299–L301), R3 (`@app.task(ignore_results=True)` at `documents/tasks.py` L138), R4 (`except Exception` precedes `except OperationalError` at `ocr/tasks.py` L118–L131), R6 (`do_transition` has no lock), checkout TOCTOU (`checkouts/models.py` L100–L105).
+- New findings added to the [risk register](risk-register.md) from this pass, all static: R16 (`sources/tasks.py` unbound `source` in the error handler), R17 (upload-worker retry after a partial `file_new`), R18 (`do_transition` silent `None`/swallowed `AttributeError`), R19 (`DocumentCheckout.save()` refuses any update).

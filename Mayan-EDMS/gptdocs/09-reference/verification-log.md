@@ -27,3 +27,7 @@ Updated 2026-07-11 (America/Los_Angeles). This log was started before the curric
 - No claim here says a suspicious design is a confirmed bug. Risks are hypotheses with proposed tests.
 - UI templates, every installed app, migrations, deployment images, search backends, and external integrations were sampled rather than exhaustively audited.
 - The learner target is full-stack JS, but this repository is Python/Django. The curriculum explicitly translates concepts across stacks.
+
+## Refinement pass (2026-10-07)
+
+Static only. All relative links and `#L` anchors in this tree were resolved against the snapshot by script; none were broken. Re-read `documents/tasks.py` L48–L124 (upload worker), `ocr/tasks.py` L17–L48 (chord), and `sources/tasks.py` / `sources/api_views.py`; the last two produced two new risk-register rows (unbound `source` in an error handler; query string overriding validated action arguments). Tests/servers still not run.
